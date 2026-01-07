@@ -1,15 +1,28 @@
-<!-- 
-  Componentă root: App.vue - componenta principală a aplicației
-  Conține RouterView care afișează pagina corespunzătoare rutei curente
-  Aplică un gradient de fundal pentru întreaga aplicație
--->
 <template>
-  <div class="min-h-screen bg-gradient-to-b from-slate-50 to-white text-slate-900">
-    <RouterView />
-  </div>
+  <RouterView />
 </template>
 
 <script setup>
-// Comentariu: Importăm RouterView pentru a reda rutele definite
+import { watch, onMounted } from 'vue'
 import { RouterView } from 'vue-router'
+import { useThemeStore } from '@/stores/themeStore'
+
+const themeStore = useThemeStore()
+
+// Watch for dark mode changes and apply to html element
+watch(
+  () => themeStore.darkMode,
+  (isDark) => {
+    if (isDark) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  themeStore.initTheme()
+})
 </script>
