@@ -1,0 +1,27 @@
+FROM node:20-alpine
+
+# Enable Corepack to use the correct Yarn version
+RUN corepack enable && corepack prepare yarn@4.10.3 --activate
+
+WORKDIR /app
+
+# Copy package files for initial install (for cache)
+COPY package*.json yarn.lock* ./
+
+# Install dependencies initially (cached layer)
+RUN yarn install || true
+
+# Expose Vite dev server port
+EXPOSE 5173
+
+# Create entrypoint script
+RUN echo '#!/bin/sh' > /entrypoint.sh && \
+    echo 'cd /app' >> /entrypoint.sh && \
+    echo 'yarn install' >> /entrypoint.sh && \
+    echo 'exec "$@"' >> /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+
+# Start the development server
+CMD ["yarn", "dev", "--host", "0.0.0.0"]

@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 * {
   box-sizing: border-box;
@@ -11,6 +9,12 @@ body {
   background-color: #ffffff;
   color: #0f172a;
   min-height: 100vh;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+body.dark {
+  background-color: #0f172a;
+  color: #f1f5f9;
 }
 
 a {

@@ -1,8 +1,28 @@
-// Punctul de intrare al aplicației Vue
-// Aici se inițializează aplicația, se conectează router-ul și se montează totul în DOM
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import './assets/main.css'
 
-createApp(App).use(router).mount('#app')
+const app = createApp(App)
+const pinia = createPinia()
+
+app.use(pinia)
+app.use(router)
+
+// Initialize stores after Pinia is installed
+import { useThemeStore } from './stores/themeStore'
+import { useAuthStore } from './stores/authStore'
+
+try {
+  const themeStore = useThemeStore()
+  const authStore = useAuthStore()
+
+  // Initialize stores
+  themeStore.initTheme()
+  authStore.initAuth()
+} catch (error) {
+  console.error('Error initializing stores:', error)
+}
+
+app.mount('#app')
