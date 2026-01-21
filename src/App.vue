@@ -1,15 +1,21 @@
-<template>
+﻿<template>
   <RouterView />
 </template>
 
 <script setup>
-import { watch, onMounted } from 'vue'
+import { watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { RouterView } from 'vue-router'
-import { useThemeStore } from '@/stores/themeStore'
+import { useThemeStore } from './stores/themeStore'
+import { useAuthStore } from './stores/authStore'
+import { useFavoriteStore } from './stores/favoriteStore'
 
+const router = useRouter()
 const themeStore = useThemeStore()
+const authStore = useAuthStore()
+const favoriteStore = useFavoriteStore()
 
-// Watch for dark mode changes and apply to html element
+// Watcher: darkMode
 watch(
   () => themeStore.darkMode,
   (isDark) => {
@@ -22,7 +28,23 @@ watch(
   { immediate: true }
 )
 
-onMounted(() => {
-  themeStore.initTheme()
-})
+// Watcher: isLoggedIn redirect
+watch(
+  () => authStore.isLoggedIn,
+  (isLoggedIn) => {
+    if (!isLoggedIn && router.currentRoute.value.path === '/profile') {
+      router.push('/')
+    }
+  }
+)
+
+// Watcher: favorites to localStorage
+watch(
+  () => favoriteStore.favorites,
+  () => {
+    favoriteStore.saveToLocalStorage()
+  },
+  { deep: true }
+)
 </script>
+

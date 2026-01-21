@@ -10,9 +10,19 @@ const pinia = createPinia()
 app.use(pinia)
 app.use(router)
 
-// Initialize theme
+// Initialize stores after Pinia is installed
 import { useThemeStore } from './stores/themeStore'
-const themeStore = useThemeStore()
-themeStore.initTheme()
+import { useAuthStore } from './stores/authStore'
+
+try {
+  const themeStore = useThemeStore()
+  const authStore = useAuthStore()
+
+  // Initialize stores
+  themeStore.initTheme()
+  authStore.initAuth()
+} catch (error) {
+  console.error('Error initializing stores:', error)
+}
 
 app.mount('#app')

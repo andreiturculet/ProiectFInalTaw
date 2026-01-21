@@ -26,9 +26,24 @@ const router = createRouter({
       component: () => import('../views/FavoritesView.vue')
     },
     {
+      path: '/login',
+      name: 'login',
+      component: () => import('../views/LoginView.vue')
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: () => import('../views/RegisterView.vue')
+    },
+    {
       path: '/profile',
       name: 'profile',
       component: () => import('../views/ProfileView.vue')
+    },
+    {
+      path: '/profile/edit',
+      name: 'profile-edit',
+      component: () => import('../views/EditProfileView.vue')
     },
     {
       path: '/settings',
@@ -44,18 +59,11 @@ const router = createRouter({
       path: '/map',
       name: 'map-view',
       component: () => import('../views/MapView.vue')
-    },
-    {
-      path: '/faq',
-      name: 'faq',
-      component: () => import('../views/FAQView.vue')
-    },
-    {
-      path: '/notifications',
-      name: 'notifications',
-      component: () => import('../views/NotificationsView.vue')
     }
   ]
 })
+
+// Navigation guard - simplified to avoid initialization issues
+// Auth check is handled in App.vue watcher
 
 export default router

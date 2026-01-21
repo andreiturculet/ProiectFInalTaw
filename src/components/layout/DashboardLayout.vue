@@ -1,20 +1,16 @@
-<template>
-  <div class="min-h-screen bg-slate-50 dark:bg-slate-950 flex">
+﻿<template>
+  <div class="min-h-screen bg-slate-50 flex">
     <!-- Sidebar -->
-    <aside
-      class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 fixed h-screen z-30 flex flex-col"
-    >
+    <aside class="w-64 bg-white border-r border-slate-200 fixed h-screen z-30 flex flex-col">
       <!-- Logo -->
-      <div class="p-6 border-b border-slate-200 dark:border-slate-800">
+      <div class="p-6 border-b border-slate-200">
         <RouterLink to="/" class="flex items-center space-x-2">
-          <div
-            class="w-10 h-10 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-xl flex items-center justify-center"
-          >
+          <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
             <i class="bi bi-book text-white text-xl"></i>
           </div>
-          <span class="text-xl font-bold text-slate-900 dark:text-white">StudyFlow</span>
+          <span class="text-xl font-bold text-black">StudyFlow</span>
         </RouterLink>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Oradea Study Spots</p>
+        <p class="text-xs text-slate-500 mt-1">Oradea Study Spots</p>
       </div>
 
       <!-- Navigation -->
@@ -24,10 +20,10 @@
           :key="item.path"
           :to="item.path"
           :class="[
-            'flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200',
+            'flex items-center space-x-3 px-4 py-3 rounded-lg',
             isActive(item.path)
-              ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-indigo-50 text-indigo-600'
+              : 'text-black'
           ]"
         >
           <i :class="['text-xl', item.icon]"></i>
@@ -36,24 +32,28 @@
       </nav>
 
       <!-- User Section -->
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="p-4 border-t border-slate-200">
         <RouterLink
+          v-if="isLoggedIn"
           to="/profile"
-          class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg"
         >
-          <img
-            :src="userStore.userAvatar"
-            :alt="userStore.userName"
-            class="w-8 h-8 rounded-full"
-          />
+          <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-semibold">
+            {{ userInitials }}
+          </div>
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-slate-900 dark:text-white truncate">
-              {{ userStore.userName }}
-            </p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              {{ userStore.userPoints }} points
+            <p class="text-sm font-medium text-black truncate">
+              {{ currentUser?.name || 'User' }}
             </p>
           </div>
+        </RouterLink>
+        <RouterLink
+          v-else
+          to="/login"
+          class="flex items-center space-x-3 px-4 py-3 rounded-lg text-black"
+        >
+          <i class="bi bi-box-arrow-in-right text-xl"></i>
+          <span class="font-medium">Login</span>
         </RouterLink>
       </div>
     </aside>
@@ -61,17 +61,14 @@
     <!-- Main Content -->
     <div class="flex-1 ml-64">
       <!-- Top Bar -->
-      <header
-        class="sticky top-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800"
-      >
+      <header class="sticky top-0 z-20 bg-white border-b border-slate-200">
         <div class="px-6 py-4">
-          <!-- Search Bar -->
           <div class="flex items-center space-x-4">
             <div class="flex-1 relative">
               <BaseInput
                 v-model="searchQuery"
                 icon="bi bi-search"
-                placeholder="Caută locații în Oradea..."
+                placeholder="Search locations in Oradea..."
                 class="w-full"
               />
             </div>
@@ -81,10 +78,10 @@
                 v-for="filter in quickFilters"
                 :key="filter.key"
                 :class="[
-                  'px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
+                  'px-4 py-2 rounded-lg text-sm font-medium',
                   activeQuickFilters.includes(filter.key)
-                    ? 'bg-indigo-600 text-white shadow-md'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 text-slate-700'
                 ]"
                 @click="toggleQuickFilter(filter.key)"
               >
@@ -106,29 +103,28 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useFilterStore } from '@/stores/filterStore'
-import { useUserStore } from '@/stores/userStore'
-import BaseInput from '@/components/BaseInput.vue'
+import { useRoute, RouterLink } from 'vue-router'
+import { useFilterStore } from '../../stores/filterStore'
+import { useAuthStore } from '../../stores/authStore'
+import BaseInput from '../../components/BaseInput.vue'
 
 const route = useRoute()
 const filterStore = useFilterStore()
-const userStore = useUserStore()
+const authStore = useAuthStore()
 
 const navItems = [
-  { path: '/', label: 'Acasă', icon: 'bi bi-house-door' },
-  { path: '/explore', label: 'Explorează', icon: 'bi bi-compass' },
-  { path: '/favorites', label: 'Favorite', icon: 'bi bi-heart' },
-  { path: '/map', label: 'Hartă', icon: 'bi bi-geo-alt' },
-  { path: '/profile', label: 'Profil', icon: 'bi bi-person' },
-  { path: '/settings', label: 'Setări', icon: 'bi bi-gear' }
+  { path: '/', label: 'Home', icon: 'bi bi-house-door' },
+  { path: '/explore', label: 'Explore', icon: 'bi bi-compass' },
+  { path: '/favorites', label: 'Favorites', icon: 'bi bi-heart' },
+  { path: '/map', label: 'Map', icon: 'bi bi-geo-alt' },
+  { path: '/profile', label: 'Profile', icon: 'bi bi-person' },
+  { path: '/settings', label: 'Settings', icon: 'bi bi-gear' }
 ]
 
 const quickFilters = [
-  { key: 'open', label: 'Deschise Acum', icon: 'bi bi-clock' },
-  { key: 'quiet', label: 'Liniște', icon: 'bi bi-volume-mute' },
-  { key: 'cafes', label: 'Cafenele', icon: 'bi bi-cup-hot' },
-  { key: 'libraries', label: 'Biblioteci', icon: 'bi bi-book' }
+  { key: 'open', label: 'Open Now', icon: 'bi bi-clock' },
+  { key: 'cafes', label: 'Cafes', icon: 'bi bi-cup-hot' },
+  { key: 'libraries', label: 'Libraries', icon: 'bi bi-book' }
 ]
 
 const searchQuery = computed({
@@ -139,9 +135,8 @@ const searchQuery = computed({
 const activeQuickFilters = computed(() => {
   const filters = []
   if (filterStore.showOpenOnly) filters.push('open')
-  if (filterStore.selectedVibes.includes('Quiet')) filters.push('quiet')
-  if (filterStore.selectedVibes.some(v => v.includes('Coffee') || v.includes('Café'))) filters.push('cafes')
-  if (filterStore.selectedVibes.some(v => v.includes('Library') || v.includes('Bibliotecă'))) filters.push('libraries')
+  if (filterStore.showCafes) filters.push('cafes')
+  if (filterStore.showLibraries) filters.push('libraries')
   return filters
 })
 
@@ -153,20 +148,15 @@ const isActive = (path) => {
 const toggleQuickFilter = (key) => {
   if (key === 'open') {
     filterStore.toggleOpenOnly()
-  } else if (key === 'quiet') {
-    filterStore.toggleVibe('Quiet')
   } else if (key === 'cafes') {
-    if (activeQuickFilters.value.includes('cafes')) {
-      filterStore.selectedVibes = filterStore.selectedVibes.filter(v => !v.includes('Coffee') && !v.includes('Café'))
-    } else {
-      filterStore.toggleVibe('Coffee')
-    }
+    filterStore.toggleCafes()
   } else if (key === 'libraries') {
-    if (activeQuickFilters.value.includes('libraries')) {
-      filterStore.selectedVibes = filterStore.selectedVibes.filter(v => !v.includes('Library') && !v.includes('Bibliotecă'))
-    } else {
-      filterStore.toggleVibe('Library')
-    }
+    filterStore.toggleLibraries()
   }
 }
+
+const isLoggedIn = computed(() => authStore.isLoggedIn)
+const currentUser = computed(() => authStore.currentUser)
+const userInitials = computed(() => authStore.userInitials)
 </script>
+
